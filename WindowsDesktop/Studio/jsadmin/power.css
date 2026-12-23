@@ -1,0 +1,48 @@
+.lab-entry{justify-content:flex-start;gap:9px;margin:6px 0}
+.server-strip .session-name i.prod{background:#ff453a;box-shadow:0 0 0 3px #ff453a18}
+.server-strip .session-name i.test{background:#bf7af1}
+.document-strip button[aria-label^="Stop"]:enabled{background:#e444431b;color:#e04340;border-color:#e4444344}
+.document-strip button:is([aria-label="Undo"],[aria-label="Redo"]){font-size:17px;padding:3px 7px}
+.pane .app:not(.is-login){grid-template-columns:var(--side-width,250px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.pane #side{min-width:0;max-height:none}
+.folded #side{visibility:hidden}
+.side-grip{position:fixed;top:0;bottom:0;left:calc(var(--side-width) - 3px);cursor:col-resize;width:6px;z-index:12;touch-action:none}
+.side-grip:hover,.col-grip:hover{background:var(--accent);opacity:.55}
+.pane textarea.sql{font-family:var(--editor-font),monospace!important;font-size:var(--editor-size)!important}
+.pane .studio-credit{display:flex;gap:12px;align-items:center;justify-content:space-between;white-space:nowrap;overflow:auto;min-height:30px;background:var(--panel-alt);font-size:11.5px;font-variant-numeric:tabular-nums}
+.totals{color:var(--ink);font-weight:600}
+th.movable{position:sticky;top:0;cursor:grab}
+.col-grip{position:absolute;inset:0 0 0 auto;width:7px;cursor:col-resize;border-right:1px solid var(--line);touch-action:none}
+.scroll :is(td,th).frozen{position:sticky;left:0;background:var(--panel)!important;z-index:2;box-shadow:2px 0 var(--accent)}
+.scroll th.frozen{z-index:5}
+.sheet td.modified{box-shadow:inset 3px 0 #ff9f0a;background-color:#ff9f0a21!important}
+mark{border-radius:3px;background:#ffdf79;color:#372800}
+dialog.toolbox{width:min(840px,94vw);padding:22px 24px 14px;border-radius:20px;background:var(--panel);box-shadow:0 18px 70px #0003}
+.lab{display:grid;grid-template-columns:170px 1fr;border:1px solid var(--line);overflow:hidden;border-radius:14px;height:min(55vh,470px);margin:15px 0}
+.lab-rail{display:flex;flex-direction:column;padding:10px;gap:4px;overflow:auto;background:var(--panel-alt);border-right:1px solid var(--line)}
+.lab-rail button{justify-content:flex-start;text-align:left;border:0;background:none;box-shadow:none;padding:8px 11px;border-radius:9px;color:var(--ink)}
+.lab-rail button.chosen{background:var(--accent-soft);color:color-mix(in srgb,var(--accent) 77%,var(--ink));font-weight:650}
+.lab-body{padding:18px 20px;min-width:0;overflow:auto}
+.lab-body :is(input,select){max-width:100%}
+.lab-body input[type=search]{flex:1}
+.lab-body input[type=color]{padding:3px;width:52px;vertical-align:middle}
+.lab-body .bar{gap:8px;margin:8px 0}
+.lab-body p{line-height:1.7}
+.lab-list article{border-bottom:1px solid var(--line);padding:12px 0}
+.lab-list pre{white-space:pre-wrap;max-height:100px;overflow:auto;overflow-wrap:anywhere;margin:6px 0}
+.lab-list small{color:var(--muted)}
+.lab-list button{margin-right:5px;font-size:12px}
+.pref,.pref>div,.about-s2r{display:flex;align-items:center;gap:10px}
+.pref{border-bottom:1px solid var(--line);padding:10px 0;justify-content:space-between}
+.about-s2r strong{display:grid;place-items:center;border-radius:15px;width:60px;height:60px;color:white;font-size:21px;background:linear-gradient(150deg,#5cbaff,#0066ec 90%);letter-spacing:-1px}
+.json-editor details{margin:6px 0 6px 16px}
+.json-editor input{width:70%}
+.locked::backdrop{background:#111926!important;backdrop-filter:blur(30px)}
+.skeleton,.studio-loading{display:block;border-radius:10px;height:60px;padding:12px;background:linear-gradient(110deg,var(--panel-alt) 20%,var(--accent-soft),var(--panel-alt) 80%);background-size:200% 100%}
+@media(prefers-reduced-motion:no-preference){
+ html[data-motion=full] :is(.lab-body,.doc-tab.selected,.studio-pane:not([hidden]),.toast){animation:labSpring .34s cubic-bezier(.2,1.35,.32,1)}
+ html[data-motion=full] :is(.skeleton,.studio-loading){animation:shimmer 1.35s linear infinite}
+}
+@keyframes labSpring{from{opacity:.45;transform:translateY(5px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:-200% 0}}
+

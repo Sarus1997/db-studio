@@ -1,0 +1,93 @@
+.server-strip,.document-strip,.server-list,.work-tabs,.server-item,.doc-tab,.studio-wordmark,.key-order{display:flex;align-items:center}
+.server-strip,.document-strip{height:48px;gap:10px;padding:0 16px;background:var(--panel-alt);border-bottom:1px solid var(--line);user-select:none}
+.server-strip{padding-right:119px;-webkit-app-region:drag;app-region:drag}
+.server-strip :is(button,.server-list){-webkit-app-region:no-drag;app-region:no-drag}
+.has-servers .window-lights{top:10px!important;right:16px!important}
+.studio-wordmark{font-size:15px;font-weight:650;gap:9px;min-width:120px}
+.server-list,.work-tabs{min-width:0;gap:5px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.server-list{max-width:calc(100% - 234px)}
+.work-tabs{flex:1}
+.document-strip{height:45px;background:var(--panel);gap:6px}
+.server-item,.doc-tab{flex:none;border:1px solid transparent;border-radius:10px;gap:0;padding:1px 3px}
+:is(.server-strip,.document-strip) button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px;padding:4px 9px;white-space:nowrap;font-size:12px;line-height:18px;border-radius:8px}
+:is(.server-item,.doc-tab) button{border:0;background:transparent;box-shadow:none;color:var(--muted);padding-inline:6px}
+:is(.server-item,.doc-tab) button:last-child{font-size:16px;min-width:22px;padding:2px 5px}
+:is(.server-item,.doc-tab) button:hover{background:var(--hover);color:var(--ink)}
+:is(.server-item,.doc-tab) button span{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.server-item.selected{background:var(--panel);box-shadow:0 1px 4px #0001;border-color:var(--line)}
+.server-item.selected button{color:var(--ink);font-weight:600}
+.doc-tab.selected{background:var(--accent-soft)}
+.doc-tab.selected button{color:color-mix(in srgb,var(--ink) 24%,var(--accent));font-weight:600}
+.session-name i{width:8px;height:8px;background:#34c759;border-radius:50%}
+.pending .session-name i{background:#ff9f0a}
+.tx-state{font-size:12px;white-space:nowrap;color:var(--muted);padding:4px 9px;margin-left:6px;border-radius:9px}
+.in-tx .tx-state,.tx-note{background:#ff9f0a24;color:color-mix(in srgb,#eb8700 65%,var(--ink))}
+.tx-note{padding:8px 14px;border-radius:9px}
+.in-tx button[aria-label="ยืนยันการเปลี่ยนแปลง"]{background:var(--accent);color:var(--accent-ink)}
+.has-servers #connections{height:calc(100vh - 48px)}
+#stage{height:calc(100vh - 93px);overflow:hidden;background:var(--bg)}
+.studio-pane{display:block;width:100%;height:100%;border:0}
+.pane #topbar{padding:7px 14px;min-height:44px}
+.pane .workspace{min-width:0}
+.pane #main{padding:12px 20px 28px}
+.pane #side{padding:12px;background:color-mix(in srgb,var(--panel-alt) 92%,var(--accent) 8%)}
+.pane #side .brand{font-weight:650;color:var(--ink)}
+.pane #side .tree button{display:flex;width:100%;align-items:center;padding:8px;gap:7px;text-align:left;border-radius:8px}
+.pane #side .tree button:hover,.pane #side .tree button.on{background:var(--accent-soft);color:var(--ink)}
+.pane #side input{max-width:100%}
+.pane #main .panel{border-radius:14px}
+.pane textarea.sql{border-radius:12px;line-height:1.55;padding:13px;tab-size:2}
+.pane #main h1{font-size:20px;margin:6px 0 12px}
+.pane #main .bar{gap:7px}
+@media(prefers-reduced-motion:no-preference){
+ html[data-motion=full] :is(.studio-pane:not([hidden]),.doc-tab.selected,.server-item.selected,.sheet-preview){animation:studio-open .23s cubic-bezier(.2,.88,.27,1)}
+ html[data-motion=full] :is(.server-strip,.document-strip) button{transition:transform .24s cubic-bezier(.18,1.4,.46,1),background-color .18s}
+ html[data-motion=full] :is(.server-strip,.document-strip) button:active{transform:scale(.94)}
+}
+@keyframes studio-open{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}
+.sheet{outline:none}
+.sheet td:not(.act){cursor:cell;user-select:none}
+.sheet td:is(.cursor,.range){background:var(--accent-soft)!important}
+.sheet td.cursor{box-shadow:inset 0 0 0 2px var(--accent)}
+.sheet-preview .scroll{max-height:40vh;margin:12px 0}
+.sheet-preview td{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:pre}
+.sheet-preview td:last-child{color:var(--accent)}
+.sheet-preview .error:empty{display:none}
+.pane .brand{display:flex;align-items:center;gap:8px;min-height:32px;text-overflow:ellipsis;overflow:hidden}
+.pane #side .tree{padding:8px 0}
+.pane .tree .link{font-size:13px;justify-content:flex-start}
+.pane #topbar .grow{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pane #main>h1+textarea.sql{min-height:80px;height:112px}
+.pane #main>h1+textarea.sql[rows="8"]{height:195px}
+.pane.sql-doc .tabs[role=tablist]{display:none}
+.pane .studio-credit{opacity:.82}
+.pane .scroll table td,.pane .scroll table th{padding-block:8px}
+.pane .scroll:focus-visible{outline:2px solid var(--accent-soft);outline-offset:1px}
+@media(max-width:980px){.pane .app:not(.is-login){grid-template-columns:218px minmax(0,1fr)}.pane #main{padding-inline:14px}.server-item span,.doc-tab span{max-width:130px!important}}
+.pane #main .head-row{margin-top:0}
+.pane #main .head-row h1{margin:0;font-size:18px}
+.pane #main .tabs{margin-top:10px;gap:2px}
+.pane #main .tabs .tab{padding-inline:8px;gap:4px;white-space:nowrap}
+.pane #main .panel{padding:14px 16px;margin-top:12px}
+.pane #main .browse-tools{margin:0 0 12px;gap:6px}
+.pane #main .browse-tools .grow{flex:1 0 auto;white-space:nowrap;text-align:right}
+.pane #main .browse-tools .live-search{width:clamp(125px,14vw,216px)}
+.pane #main .key-order select{min-width:122px}
+.pane .brand strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pane .brand>svg{color:var(--accent)}
+.pane .sheet[inert]{opacity:.65}
+.pane #main .scroll table :is(td,th){padding-block:6px}
+.pane #main .scroll table td.act button{padding-block:3px}
+.pane #main .cell-editable input{user-select:text}
+@media(max-width:1210px){.pane #main .tabs .tab{font-size:12px;padding-inline:7px}.pane #main .tabs .tab svg{display:none}}
+@media(max-width:1020px){.pane .browse-tools .live-search{flex-grow:1}.pane #topbar .kbd{display:none}.pane #topbar .crumbs{min-width:65px}}
+.pane #side .brand{justify-content:flex-start}
+.pane #side a.on,.pane #side .side-row.on a{box-shadow:none;background:var(--accent-soft);color:color-mix(in srgb,var(--accent) 69%,var(--ink))}
+.pane #side a.on .lbl{color:inherit}
+.pane #side .side-row.on{background:none}
+.pane #main .scroll td.act button.link.danger{color:color-mix(in srgb,var(--err) 75%,var(--ink))}
+.pane .sheet input{font-size:inherit;line-height:inherit}
+@media(prefers-reduced-motion:no-preference){
+ html[data-motion=full] .pane :is(.tabs .tab.on,.tree .on,.side-row.on){animation:studio-open .22s cubic-bezier(.19,1,.22,1)}
+ html[data-motion=full] .in-tx .tx-state{animation:studio-open .25s ease-out}
+}

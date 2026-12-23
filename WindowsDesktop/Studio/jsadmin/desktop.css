@@ -1,0 +1,205 @@
+[hidden]{display:none!important}
+#connections{height:100vh;overflow:auto;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 30% 0%,var(--accent-soft),transparent 66%),var(--bg)}
+#connections .manager{width:min(960px,100%);display:grid;grid-template-columns:27% minmax(0,1fr);min-height:min(696px,94vh);border-radius:18px;background:var(--panel);border:1px solid var(--line);overflow:hidden;box-shadow:0 24px 74px -25px #0c23454a}
+#connections aside{background:linear-gradient(150deg,#152d4a,#0c1a2c 80%);display:flex;flex-direction:column;color:#eaf4ff;padding:28px 18px 18px}
+#connections .product{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:650;margin:0 4px 32px;letter-spacing:-.5px}
+#connections button{font-size:14px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;font-weight:550}
+#connections aside button{background:transparent;color:#def0ff;border:0;box-shadow:none}
+#connections aside button:hover,#connections .saved button.selected{background:#233e60}
+#connections button.new{background:#244368;border:1px solid #41678e}
+#connections .caption{margin:28px 8px 10px;color:#9eb7d3;font-weight:600}
+#connections .saved{overflow:auto;max-height:440px}
+#connections .saved p{margin:14px 8px;color:#9eb7d3;line-height:1.8}
+#connections .saved button{justify-content:flex-start;text-align:left;width:100%;gap:12px;margin-bottom:4px}
+#connections .saved div{overflow:hidden}
+#connections .saved :is(b,small){display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#connections .saved small{color:#afc9e2;font-family:Consolas,monospace}
+#connections .remove{margin-top:auto;color:#ffb7b1}
+#connections form{display:flex;flex-direction:column;padding:30px clamp(22px,3.2vw,44px) 26px;min-width:0}
+#connections .intro,#connections .nav,#connections .foot{display:flex;align-items:center;gap:10px}
+#connections .intro{justify-content:space-between;margin-bottom:16px}
+#connections h1{font-size:23px;letter-spacing:-.4px;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#connections .intro small{font:11px Consolas;letter-spacing:1.4px;white-space:nowrap;color:var(--muted)}
+#connections .nav{border-bottom:1px solid var(--line);gap:18px}
+#connections .nav button{color:var(--muted);border:0;border-bottom:2px solid transparent;border-radius:0;background:none;box-shadow:none;padding:10px 2px}
+#connections .nav .active{color:var(--accent);border-color:var(--accent)}
+#connections .form-section{display:grid;gap:12px;padding:24px 0 10px}
+#connections .line{display:flex;gap:10px;align-items:center;font-size:14px}
+#connections .line span{width:27%;font-weight:500}
+#connections .line :is(input,select){min-width:0;width:0;flex:1;padding:8px 12px;font-size:14px;height:37px;border-radius:8px;background-color:var(--panel-alt);color:var(--ink);border:1px solid var(--line)}
+#connections .line select{cursor:pointer}
+#connections .check{display:flex;gap:8px;align-items:center;margin-left:calc(27% + 10px);cursor:pointer}
+#connections .form-section small,#connections .details{font-size:13px;color:var(--muted);line-height:1.65}
+#connections .notice{margin-top:auto;padding:6px 0;min-height:38px;color:var(--ok);overflow-wrap:anywhere;max-height:115px;overflow:auto}
+#connections .bad{color:var(--err)}
+#connections .foot{border-top:1px solid var(--line);padding-top:19px}
+#connections .foot button:first-child{margin-right:auto}
+#connections .foot .primary{padding-inline:24px;background:#1668d9;color:white}
+#side .tree{overflow:auto;padding:10px;display:flex;flex-direction:column;align-items:start;gap:5px}
+#side .tree button{color:inherit;white-space:normal;overflow-wrap:anywhere;text-align:left}
+@media(max-height:780px){#connections{padding:10px}#connections .form-section{gap:8px;padding-top:12px}#connections form{padding-block:18px}#connections .intro{margin-bottom:4px}#connections .foot{padding-top:12px}}
+
+#connections .manager{width:min(1050px,100%);height:clamp(558px,calc(100vh - 56px),810px);min-height:0;grid-template-rows:minmax(0,1fr)}
+#connections aside,#connections form{min-height:0}
+#connections .form-section{align-content:start;overflow-y:auto;min-height:0;padding-right:9px;overscroll-behavior:contain}
+#connections .nav{gap:clamp(10px,1.8vw,24px);flex-wrap:wrap}
+#connections .nav button{font-size:13px}
+#connections .line span{width:29%}
+#connections .check{margin-left:calc(29% + 10px)}
+#connections button.tlsLink{justify-self:start;background:var(--accent-soft);color:var(--accent);box-shadow:none;border:none}
+#connections .marker{display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0}
+#connections .stats>div{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:15px 0}
+#connections .stats b{max-width:69%;overflow-wrap:anywhere;text-align:right}
+#connections .stats .score{border:0;padding-top:0}
+#connections .score>div{display:flex;flex-direction:column-reverse;align-items:start;flex:1;gap:4px;padding:16px 20px;background:var(--panel-alt);border-radius:12px}
+#connections .score b{font-size:32px;color:var(--ok)}
+#connections .score>div+div b{color:var(--err)}
+#connections .stats small{display:block;margin-top:12px}
+#connections .foot,#connections .notice,#connections .intro,#connections .nav{flex-shrink:0}
+#connections .foot button{padding-inline:12px}
+#connections .foot button:nth-child(2){color:var(--accent);border:1px solid var(--accent)}
+.app.colored #main,.app.colored #topbar{background:color-mix(in srgb,var(--session-color) 12%,var(--bg))!important}
+.app.colored #topbar{border-top:4px solid var(--session-color)}
+.app.colored #side .brand{box-shadow:inset 4px 0 var(--session-color)}
+@media(max-width:980px){#connections .nav button svg{display:none}#connections .nav{gap:11px}#connections .foot button{font-size:13px;padding-inline:9px}}
+#connections{background:radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 60%),var(--bg)}
+#connections .manager{width:min(1080px,100%);grid-template-columns:clamp(246px,26%,284px) minmax(0,1fr);border-radius:22px;box-shadow:0 22px 75px -28px #07153366}
+#connections aside{background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 29%,#101728),color-mix(in srgb,var(--accent) 7%,#0b101c) 75%);overflow:auto;padding:24px 18px 20px}
+#connections .product{margin-bottom:24px}
+#connections button.new,#connections .saved button.selected,#connections aside button:hover{background:#ffffff14;border-color:#ffffff38}
+#connections .caption,#connections .saved p,#connections .saved small{color:#c4cbda}
+#connections .saved p{font-size:13px;padding:12px 0;margin:0 8px;border-top:1px solid #ffffff20}
+#connections .saved{flex:1;min-height:72px}
+#connections .appearance-dock{border-top:1px solid #ffffff26;padding-top:16px;margin-top:14px}
+#connections .appearance-dock strong{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px}
+#connections .nav{gap:6px;border:0;background:var(--panel-alt);border-radius:12px;padding:5px}
+#connections .nav button{flex:1 0 auto;border:0;padding:9px 7px;border-radius:9px}
+#connections .nav button:hover{color:var(--ink);background:var(--hover)}
+#connections .nav .active{background:var(--panel);box-shadow:0 1px 5px #0002;color:color-mix(in srgb,var(--accent) 72%,var(--ink))}
+#connections .line :is(input,select){height:40px;background:color-mix(in srgb,var(--panel-alt) 60%,var(--panel));border-color:var(--field-border,var(--line));border-radius:9px}
+#connections .line :is(input,select):focus{border-color:var(--accent);outline:3px solid var(--accent-soft)}
+#connections .foot .primary{background:color-mix(in srgb,var(--accent) 73%,#001126);color:white;border:none}
+html[data-theme=dark] #connections .foot .primary{background:color-mix(in srgb,var(--accent) 82%,white);color:#091321}
+#connections .foot button:hover{filter:brightness(1.09)}
+#connections .foot button:nth-child(2),#connections button.tlsLink{color:color-mix(in srgb,var(--accent) 70%,var(--ink))}
+#connections.tinted form{background:color-mix(in srgb,var(--tint) 12%,var(--panel));box-shadow:inset 0 4px var(--tint)}
+#connections .form-section:has(#sshHost),#connections .form-section:has(#host){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+#connections .form-section:has(:is(#host,#sshHost))>*{grid-column:1/-1;margin-left:0}
+#connections .form-section:has(:is(#host,#sshHost)) .line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}
+#connections .form-section:has(:is(#host,#sshHost)) .line span{grid-column:1/-1;width:auto;font-size:13px;font-weight:600}
+#connections .form-section:has(:is(#host,#sshHost)) .line :is(input,select){width:100%}
+#connections .form-section .line:has(:is(#engine,#transport,#host,#port,#pipe,#user,#password,#sshHost,#sshPort,#sshUser,#sshPassword,#sshTimeout,#localPort)){grid-column:auto}
+#connections .form-section small{overflow-wrap:anywhere}
+#connections .form-section:has(#host) .advice:empty{display:none}
+@media(max-height:780px){
+ #connections .manager{height:calc(100vh - 22px)}
+ #connections .form-section:has(:is(#host,#sshHost)){gap:8px 14px}
+ #connections .line :is(input,select){height:35px;padding-block:5px}
+ #connections aside{padding-block:16px}
+ #connections .product{margin-bottom:14px}
+ #connections .caption{margin-top:16px}
+ #connections .notice:empty{min-height:10px}
+}
+#connections .nav button.active{background:color-mix(in srgb,var(--accent) 13%,var(--panel))!important;color:color-mix(in srgb,var(--accent) 68%,var(--ink))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+#connections .line:has(select){position:relative}
+#connections .line select{appearance:none;background-image:none!important;padding-right:32px}
+#connections .line:has(select):after{position:absolute;content:"";width:6px;height:6px;right:22px;bottom:17px;transform:rotate(45deg);border:solid var(--muted);border-width:0 1.5px 1.5px 0;pointer-events:none}
+#connections .form-section:has(#sshHost){gap:9px 18px;padding-top:14px}
+#connections .form-section:has(#sshHost) .line{row-gap:3px}
+#connections .notice:empty{min-height:6px;padding:0}
+#connections .form-section:has(#sshHost) input[type=checkbox]:focus{outline-offset:1px}
+#connections .form-section:has(#host) .line:has(#database) button[hidden]{display:none}
+#connections .form-section .line:not(:has(button:not([hidden]))) :is(input,select){grid-column:1/-1}
+#connections .line:has(select):after{right:15px}
+@media(max-height:780px){#connections .line:has(select):after{bottom:15px}}
+
+/* Separate SSH credentials from database TLS certificates. */
+#connections summary{cursor:pointer;font-size:14px;font-weight:600;padding:12px 0}
+#connections summary::marker{color:var(--accent)}
+#connections .appearance-dock summary{padding:5px 4px 12px}
+#connections .appearance-dock summary::marker{color:inherit}
+#connections .form-section:has(:is(#sshHost,#clientCert)){grid-template-columns:minmax(0,1fr);gap:13px;padding-top:20px}
+#connections .form-section:has(:is(#sshHost,#clientCert)) .line{display:flex;gap:10px;min-width:0;align-items:center}
+#connections .form-section:has(:is(#sshHost,#clientCert)) .line span{width:clamp(130px,14vw,170px);flex:none;font-size:14px;font-weight:500}
+#connections .form-section:has(:is(#sshHost,#clientCert)) .line :is(input,select){width:0;flex:1}
+#connections .form-section:has(:is(#sshHost,#clientCert)) .check{margin:0;font-weight:600;font-size:14px}
+#connections .form-section:has(:is(#sshHost,#clientCert)) input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);margin:0}
+#connections .endpoint{display:grid;grid-template-columns:minmax(0,1fr) 145px;gap:16px}
+#connections .form-section:has(#sshHost) .endpoint .line:last-child span{width:auto}
+#connections .form-section details{border-top:1px solid var(--line);min-width:0}
+#connections .form-section details[open]>*+*{margin-top:10px}
+#connections .form-section details small{display:block}
+#connections :is(.authHelp,.sshAdvice,.sslAdvice){font-size:13px;line-height:1.6}
+#connections .authHelp{padding:10px 14px;background:var(--panel-alt);border-radius:9px;color:var(--ink)}
+#connections :is(.sshAdvice,.sslAdvice){margin:-6px 0 6px}
+#connections .moveKey{background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent)}
+@media(max-width:960px){
+ #connections .endpoint{grid-template-columns:minmax(0,1fr) 120px;gap:10px}
+ #connections .form-section:has(:is(#sshHost,#clientCert)) .line span{font-size:13px}
+}
+
+
+/* One window surface for the profile manager and the editor. */
+#connections{display:block;padding:0;overflow:hidden;background:var(--panel)}
+#connections .manager{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;grid-template-columns:clamp(230px,25vw,292px) minmax(0,1fr)}
+#connections aside{border-right:1px solid var(--line);padding-top:16px}
+#connections .product{margin:0 4px 20px;min-height:40px}
+#connections .product img{width:34px;height:34px}
+#connections form{padding:0 clamp(22px,3vw,50px) 22px;max-width:1060px;width:100%;justify-self:center}
+#connections .intro{min-height:72px;margin:0 0 6px;user-select:none}
+#connections .intro small{font:12px "Segoe UI",sans-serif;letter-spacing:.25px}
+#connections .intro h1{font-size:21px}
+.unified #connections .intro{margin-right:94px}
+.unified :is(#connections .intro,#connections .product,#topbar .crumbs,#topbar .grow,#side .brand){-webkit-app-region:drag;app-region:drag;user-select:none}
+.unified #topbar :is(button,input,select,a,label,.appearance-control),.window-lights,.resize-edge{-webkit-app-region:no-drag;app-region:no-drag}
+.unified .app #topbar{padding-right:116px;min-height:54px}
+.window-lights{position:fixed;z-index:10010;display:flex;align-items:center;top:13px;right:15px;gap:1px}
+body:has(#connections) .window-lights{top:22px;right:24px}
+.window-lights button{display:grid;place-content:center;width:27px;height:28px;min-height:0;padding:0;margin:0;border:none;background:transparent!important;box-shadow:none!important;border-radius:50%;cursor:pointer;transition:none;transform:none!important}
+.window-lights button span{display:grid;place-content:center;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002;color:transparent;font:bold 14px/15px Arial,sans-serif;user-select:none}
+.window-lights .wc-close span{background:#ff5f57}
+.window-lights .wc-minimize span{background:#ffbd2e}
+.window-lights .wc-maximize span{background:#28c840}
+.window-lights:is(:hover,:focus-within) button span{color:#17171aac}
+.window-lights button:active span{filter:brightness(.8)}
+.resize-edge{display:none}
+.unified:not(.zoomed) .resize-edge{display:block;position:fixed;z-index:10020}
+.edge-w,.edge-e{inset:8px auto 8px 0;width:5px;cursor:ew-resize}
+.edge-e{right:0;left:auto}
+.edge-n,.edge-s{inset:0 8px auto;height:5px;cursor:ns-resize}
+.edge-s{bottom:0;top:auto}
+.edge-nw,.edge-ne,.edge-sw,.edge-se{width:9px;height:9px;cursor:nwse-resize}
+.edge-nw{top:0;left:0}.edge-ne{top:0;right:0;cursor:nesw-resize}
+.edge-sw{bottom:0;left:0;cursor:nesw-resize}.edge-se{bottom:0;right:0}
+@media(max-height:700px){
+ #connections .intro{min-height:56px;margin-bottom:0}
+ #connections form{padding-bottom:14px}
+ body:has(#connections) .window-lights{top:14px}
+ #connections aside{padding-top:9px}
+}
+
+#connections .appearance-dock{margin-top:auto}
+#connections .remove:not([hidden]){margin-bottom:12px}
+.unified #topbar .crumbs a{-webkit-app-region:no-drag;app-region:no-drag}
+
+/* Keep the viewport stationary when WebView2 restores a focused wide grid. */
+html,body{overflow:clip;overscroll-behavior:none}
+.app,.workspace,#main,.panel,.scroll{min-width:0;min-height:0}
+#main{overflow:auto;overscroll-behavior:contain}
+#main .scroll{max-width:100%;overflow:auto;overscroll-behavior-x:contain}
+.browse-tools{gap:8px;flex-wrap:wrap}
+.browse-tools .live-search{width:clamp(145px,17vw,240px);padding-left:12px;border-radius:10px}
+.key-order{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px;color:var(--muted)}
+.key-order select{min-width:136px;color:var(--ink)}
+td.cell-editable:hover{background:var(--accent-soft)}
+@media(prefers-reduced-motion:no-preference){
+ html[data-motion=full]{--studio-ease:cubic-bezier(.22,1,.32,1)}
+ html[data-motion=full] :is(#main>.panel,#connections .form-section:not([hidden])){animation:slide-content .32s var(--studio-ease)}
+ html[data-motion=full] :is(.browse-tools ~ .scroll,.result-pager,.drawer){animation:slide-results .22s var(--studio-ease)}
+ html[data-motion=full] :is(.tab,.nav button,.foot button,.theme-picker button,.browse-tools button){transition:transform .3s cubic-bezier(.18,1.5,.4,1),background-color .18s,color .18s}
+ html[data-motion=full] :is(.tab,.nav button,.foot button,.theme-picker button,.browse-tools button):active{transform:scale(.95)}
+ html[data-motion=full] .live-search{transition:box-shadow .2s,border-color .2s}
+ html[data-motion=full] .live-search:focus{box-shadow:0 0 0 3px var(--accent-soft)}
+}
+@keyframes slide-content{from{opacity:.35;transform:translate3d(0,7px,0)}to{opacity:1;transform:none}}
+@keyframes slide-results{from{opacity:.65;transform:translate3d(0,3px,0)}to{opacity:1;transform:none}}

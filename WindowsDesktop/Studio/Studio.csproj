@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<OutputType>WinExe</OutputType>
+<TargetFramework>net10.0-windows</TargetFramework>
+<ImplicitUsings>enable</ImplicitUsings>
+<Nullable>enable</Nullable>
+<UseWPF>true</UseWPF>
+
+<UseWindowsForms>true</UseWindowsForms>
+<ApplicationIcon>DBStudio.ico</ApplicationIcon>
+<SatelliteResourceLanguages>en;th</SatelliteResourceLanguages>
+<Version>1.3.0</Version>
+<Company>S2R Labs</Company>
+<Product>DB Studio</Product>
+<AssemblyName>DBStudio</AssemblyName>
+<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+<SelfContained>true</SelfContained>
+<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+</PropertyGroup>
+<ItemGroup>
+<Using Include="System.IO"/>
+<Content Include="jsadmin\**\*" CopyToOutputDirectory="PreserveNewest"/>
+<PackageReference Include="Microsoft.Web.WebView2" Version="1.*"/>
+<PackageReference Include="MySqlConnector" Version="2.*"/>
+<PackageReference Include="SSH.NET" Version="*"/>
+<PackageReference Include="Npgsql" Version="10.*"/>
+<PackageReference Include="Microsoft.Data.SqlClient" Version="7.*"/>
+<PackageReference Include="FirebirdSql.Data.FirebirdClient" Version="10.*"/>
+<PackageReference Include="Microsoft.Data.Sqlite" Version="10.*"/>
+</ItemGroup>
+</Project>
+
+
