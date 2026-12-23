@@ -2,7 +2,7 @@ const localText=(th,en)=>document.documentElement.lang==='en'?en:th;
 import {addServer,showTools} from './shell.js';
 import {themePicker} from './components/theme-picker.js';
 import {preferences,loadStats,saveStats,record,themeColor} from './core/profile.js';
-import {el,icon} from './core/dom.js';
+import {el,icon,toast} from './core/dom.js';
 import {store} from './core/state.js';
 import {rpc} from './core/api.js';
 
@@ -45,11 +45,12 @@ const panes=[
  input('host','Host / IP'),input('port','Port',portProps),input('pipe','Pipe'),
  check('windows',localText('ใช้ Windows Authentication',"Windows Authentication")),
  input('user',localText('ชื่อผู้ใช้',"Username")),input('password',localText('รหัสผ่าน',"Password"),pass),
+ check('remember',localText('จำการเข้าสู่ระบบและเชื่อมต่อเมื่อเปิดโปรแกรม · Windows Credential Manager','Remember login and reconnect on launch · Windows Credential Manager')),
  file('database','Database'),el('button',{type:'button',class:'tlsLink',onclick:()=>switchTab(3)}),
  el('small',{class:'advice'})]],
  ...preferences(input,select,file,check,details,pass)
 ];
-panes[2][2].unshift(select('environment','Environment',{dev:'Development',test:'Testing',prod:'Production'}),check('readOnly','Read Only'),check('autoReconnect','Auto Reconnect'),check('remember',localText('จำรหัสผ่านเมื่อบันทึกโปรไฟล์ · Windows Credential Manager',"Save credentials with profile · Windows Credential Manager")));
+panes[2][2].unshift(select('environment','Environment',{dev:'Development',test:'Testing',prod:'Production'}),check('readOnly','Read Only'),check('autoReconnect','Auto Reconnect'));
 const tabs=panes.map(([label,i],n)=>el('button',{type:'button',onclick:()=>switchTab(n)},i,label));
 const sections=panes.map(([,,children])=>el('div',{class:'form-section'},children));
 function switchTab(n){tabs.forEach((b,i)=>{b.classList.toggle('active',n===i);sections[i].hidden=n!==i})}
@@ -60,7 +61,7 @@ function sync(){
  if(!my&&!ms&&f.transport.value==='pipe'||local)f.transport.value='tcp';
  f.transport.lastChild.disabled=!my&&!ms;
  const ssh=f.transport.value==='ssh',pipe=f.transport.value==='pipe',win=ms&&f.windows.checked;
- f.useSsh.checked=ssh;show('autoReconnect',!local);show('remember',!local);
+ f.useSsh.checked=ssh;show('autoReconnect',!local);
  const ssl=!local&&!fb&&!pipe,tls=ssl&&f.tls.checked,cert=tls&&(my||engine==='postgres');
  const key=f.sshAuth.value==='key',agent=f.sshAuth.value==='agent';
  if(!key)f.sshExe.value=agent?'plink':'builtin';
@@ -77,7 +78,7 @@ function sync(){
  f.keyFile.placeholder=plink?localText('เลือกไฟล์ .ppk',"Select .ppk"):localText('เช่น id_ed25519 หรือ id_rsa',"e.g. id_ed25519 or id_rsa");
  $('.sshOptions').hidden=$('.authHelp').hidden=!ssh;
  $('.sshAdvice').textContent=ssh?localText('ระบุเครื่อง SSH ที่ใช้เป็นทางผ่าน ตั้งค่าโฮสต์ฐานข้อมูลในแท็บการเชื่อมต่อ',"Enter the SSH gateway here and the database host under Connection."):localText('เปิดเพื่อเชื่อมต่อผ่านเซิร์ฟเวอร์ SSH ด้วยรหัสผ่าน ไฟล์คีย์ หรือ Agent',"Enable SSH to use a password, key file or agent.");
- $('.authHelp').textContent=agent?localText('ต้องติดตั้ง PuTTY ใน Program Files และโหลดคีย์ไว้ใน Pageant',"Install PuTTY in Program Files and load the key into Pageant."):key?(plink?localText('ใช้ไฟล์ .ppk ที่ไม่ต้องใส่รหัสผ่าน',"Choose an unencrypted .ppk file."):localText('เลือกไฟล์คีย์ส่วนตัวของ SSH เช่น id_ed25519 ไม่ใช้ไฟล์ .pub',"Choose an SSH private key such as id_ed25519. A .pub file is a public key.")):localText('เลือกจำรหัสผ่านในแท็บขั้นสูงเพื่อเก็บใน Windows Credential Manager',"Enable saved credentials under Advanced to use Windows Credential Manager.");
+ $('.authHelp').textContent=agent?localText('ต้องติดตั้ง PuTTY ใน Program Files และโหลดคีย์ไว้ใน Pageant',"Install PuTTY in Program Files and load the key into Pageant."):key?(plink?localText('ใช้ไฟล์ .ppk ที่ไม่ต้องใส่รหัสผ่าน',"Choose an unencrypted .ppk file."):localText('เลือกไฟล์คีย์ส่วนตัวของ SSH เช่น id_ed25519 ไม่ใช้ไฟล์ .pub',"Choose an SSH private key such as id_ed25519. A .pub file is a public key.")):localText('เลือกจำการเข้าสู่ระบบในแท็บการเชื่อมต่อเพื่อเก็บรหัสผ่านใน Windows Credential Manager',"Enable Remember login under Connection to use Windows Credential Manager.");
  $('.tlsClient').hidden=$('.tlsExtra').hidden=!cert;
  $('.moveKey').hidden=!cert||!f.clientKey.value.trim()||!!f.clientCert.value.trim();
  for(const k of ['clientKey','clientCert','verify','cipher'])show(k,cert);
@@ -103,9 +104,31 @@ function sync(){
  $('.advice').textContent=local?localText('ใช้ :memory: เพื่อทดลอง ฐานข้อมูลจะหายเมื่อปิดการเชื่อมต่อ',"Use :memory: for testing. Data is lost on disconnect."):pipe?localText('ใช้ชื่อ pipe ที่ตั้งค่าไว้บนเซิร์ฟเวอร์',"Use the configured server pipe name."):ssh?localText('SSH เข้ารหัสถึงเครื่อง SSH • MySQL และ PostgreSQL ตรวจชื่อ TLS กับ 127.0.0.1',"SSH encrypts to the gateway. MySQL and PostgreSQL check the TLS name against 127.0.0.1."):fb?localText('ใช้ SSH tunnel หากเชื่อมต่อผ่านเครือข่ายภายนอก',"Use SSH for external networks."):f.tls.checked&&f.verify.value==='ca'&&!ms?localText('ตรวจ CA เท่านั้น • ไม่ตรวจชื่อโฮสต์',"Checks CA only. Hostname verification is off."):f.tls.checked?localText('ตรวจสอบชื่อโฮสต์กับใบรับรอง TLS • ตั้งค่า CA ได้ในแท็บ SSL / TLS',"Verifies the TLS hostname. Set CA under SSL / TLS."):localText('ปิด TLS อยู่ ใช้เฉพาะเครือข่ายที่เชื่อถือได้',"TLS is off. Only use trusted networks.");
 }
 let selected;
-function load(id){
- const p=profiles.find(p=>p.uid===id);sections.forEach(s=>s.scrollTop=0); selected=p?.uid;
- const values={environment:'dev',sshAuth:p?.keyFile?'key':p?.sshExe==='plink'?'agent':'password',manualPin:!!p?.pin,engine:'mysql',host:'127.0.0.1',port:3306,pipe:'MySQL',transport:'tcp',tls:true,sshPort:22,sshTimeout:12,sshExe:'builtin',localPort:0,queryTimeout:90,ping:0,unicode:true,fullStatus:true,verify:'full',color:'none',ddl:true,dml:true,...p};
+// WebView2 may close without firing unload. Keep only non-secret connection fields.
+const draftKey='jsadmin.connectionDraft';
+const draftFields=['name','engine','transport','host','port','pipe','windows','user','database',
+ 'sshHost','sshPort','sshUser','sshAuth','sshExe','keyFile','sshTimeout','localPort','manualPin','pin','remember',
+ 'tls','verify','ca','clientCert','clientKey','environment','readOnly','color'];
+function keepDraft(){
+ if(selected)return;
+ const draft={};
+ for(const key of draftFields){
+   const node=f[key];
+   if(!node.disabled)draft[key]=node.type==='checkbox'?node.checked:node.value;
+ }
+ try{localStorage.setItem(draftKey,JSON.stringify(draft))}
+ catch{status(localText('บันทึกฉบับร่างไม่ได้ โปรดตรวจสอบพื้นที่จัดเก็บ',"Could not store draft. Check local storage."),true)}
+}
+function clearDraft(){
+ try{localStorage.removeItem(draftKey)}catch{}
+}
+
+function load(id,draft){
+ if(!draft)clearDraft();
+ const p=draft||profiles.find(p=>p.uid===id);sections.forEach(s=>s.scrollTop=0); selected=draft?undefined:p?.uid;
+ const values={remember:true,environment:'dev',sshAuth:p?.keyFile?'key':p?.sshExe==='plink'?'agent':'password',manualPin:!!p?.pin,engine:'mysql',host:'127.0.0.1',port:3306,pipe:'MySQL',transport:'tcp',tls:true,sshPort:22,sshTimeout:12,sshExe:'builtin',localPort:0,queryTimeout:90,ping:0,unicode:true,fullStatus:true,verify:'full',color:'none',ddl:true,dml:true,...p};
+ // Older profiles had a separate, opt-in password checkbox.
+ if(p && !draft && p.resumeOnOpen===undefined)values.remember=true;
  for(const [k,node] of Object.entries(f)){
    if(node.type==='checkbox')node.checked=!!values[k];else node.value=values[k]??'';
  }
@@ -129,21 +152,53 @@ function draw(){
  sidebar.replaceChildren(...profiles.map(p=>el('button',{type:'button',class:p.uid===selected?'selected':'',onclick:()=>load(p.uid)},el('i',{class:'marker',style:'background:'+(themeColor[p.color]||'#91aac7')}),el('div',{},el('b',{},p.name),el('small',{},p.host||p.database)))));
  if(!profiles.length)sidebar.append(el('p',{},localText('ยังไม่มีโปรไฟล์',"No saved profiles"),el('br'),localText('ตั้งค่าด้านขวาแล้วกดบันทึก',"Configure a connection, then save it.")));
  remove.hidden=!selected;
+ manager.querySelector('.foot .primary').textContent=localText('บันทึกและเชื่อมต่อ  →','Save & connect  →');
+}
+function writeProfiles(next){
+ try{localStorage.setItem('jsadmin.connections',JSON.stringify(next))}
+ catch{throw new Error(localText('บันทึกโปรไฟล์ไม่ได้ โปรดตรวจสอบพื้นที่จัดเก็บ','Could not save profiles. Check local storage.'))}
+ profiles.splice(0,profiles.length,...next);
+}
+function stopRestoring(uid){
+ try{writeProfiles(profiles.map(p=>p.uid===uid?{...p,resumeOnOpen:false}:p))}
+ catch(e){alert(e.message)}
+}
+async function persistProfile(p,connected=false){
+ const index=profiles.findIndex(x=>x.uid===p.uid);
+ const {password,sshPassword,keyPass,...profile}=p;
+ const previous=profiles[index];
+ const unchanged=previous && Object.keys({...previous,...profile}).every(k=>k==='resumeOnOpen'||previous[k]===profile[k]);
+ profile.resumeOnOpen=!!(connected || (unchanged && previous.resumeOnOpen)) && !!p.remember && !(p.engine==='sqlite'&&p.database===':memory:');
+ if((p.remember && p.engine!=='sqlite') || (previous?.remember && previous.engine!=='sqlite')){
+   await rpc('credentials',p.engine==='sqlite'?{uid:p.uid,remember:false}:p);
+ }
+ const next=profiles.slice();
+ if(index<0)next.push(profile);else next[index]=profile;
+ writeProfiles(next);
+ selected=profile.uid;
+ clearDraft();
+ store.set('lastConnection',selected);
+ saveStats(selected,index<0);
+ title.textContent=profile.name;
+ draw();
 }
 async function save(){
  const p=read();
  if(!validate(p))return;
  manager.inert=true;
- try{await rpc('validate',p);if(p.remember||profiles.find(x=>x.uid===selected)?.remember)await rpc('credentials',p);delete p.password;delete p.sshPassword;delete p.keyPass}catch(e){switchTab(2);status(e.message,true);return}finally{manager.inert=false}
- const index=profiles.findIndex(x=>x.uid===selected);
- if(index>=0)profiles[index]=p;else profiles.push(p);
- selected=p.uid;saveStats(selected,index<0);title.textContent=p.name;store.set('connections',profiles);draw();status(localText('บันทึกโปรไฟล์แล้ว',"Profile saved"));
+ try{
+   await rpc('validate',p);
+   await persistProfile(p);
+   status(localText('บันทึกโปรไฟล์แล้ว','Profile saved'));
+ }catch(e){status(e.message,true)}
+ finally{manager.inert=false}
 }
 function status(text,error=false){notice.textContent=text;notice.classList.toggle('bad',error)}
 const remove=el('button',{type:'button',class:'remove',onclick:async()=>{
  if(!confirm(localText('ลบโปรไฟล์นี้ออกจากรายการในเครื่อง?',"Delete this local profile?")))return;
  try{if(profiles.find(x=>x.uid===selected)?.remember)await rpc('credentials',{uid:selected,remember:false})}catch(e){return status(e.message,true)}
- localStorage.removeItem("jsadmin.stats."+selected);profiles.splice(profiles.findIndex(x=>x.uid===selected),1);store.set('connections',profiles);load();
+ try{writeProfiles(profiles.filter(x=>x.uid!==selected))}catch(e){return status(e.message,true)}
+ localStorage.removeItem('jsadmin.stats.'+selected);load();
 }},localText('ลบโปรไฟล์',"Delete profile"));
 function validate(p){
  for(const [name,node] of Object.entries(f))if(!node.disabled&&node.type==='number'&&(!node.validity.valid||node.value==='')){
@@ -172,11 +227,15 @@ async function connect(test){
  try{
     const answer=await rpc(test?'test':'connect',p);
     connected=true;const ms=Math.round(performance.now()-start);
+    if(!test){
+      try{await persistProfile(p,true)}
+      catch(e){alert(localText('เชื่อมต่อแล้ว แต่บันทึกโปรไฟล์ไม่สำเร็จ: ','Connected, but profile was not saved: ')+e.message)}
+    }
     record(selected,test,true,ms,test?answer:answer.version);
     if(test){status(localText('เชื่อมต่อสำเร็จ • ',"Connected • ")+answer+' • '+ms+' ms');return}
     f.password.value='';f.sshPassword.value='';f.keyPass.value='';
     store.set('lastConnection',selected||'');
-    status('');addServer(p,answer);
+    status('');addServer(p,answer,stopRestoring);
  }catch(e){if(!connected)record(selected,test,false,Math.round(performance.now()-start));status(e.message,true)}
  finally{manager.inert=false}
 }
@@ -214,7 +273,12 @@ $('.moveKey').onclick=()=>{
 f.sshAuth.onchange=()=>{f.sshPassword.value='';f.sshExe.value='builtin';status('');sync()};
 f.sshExe.onchange=()=>{f.sshPassword.value='';sync()};
 f.verify.onchange=f.windows.onchange=f.tls.onchange=sync;
-load(store.get('lastConnection',''));
+const form=manager.querySelector('form');
+form.addEventListener('input',keepDraft);
+form.addEventListener('change',keepDraft);
+const draft=store.get('connectionDraft',null);
+load(store.get('lastConnection',''),draft);
+if(draft)status(localText('คืนค่าฉบับร่างแล้ว โปรดตรวจสอบการตั้งค่าและกรอกรหัสผ่านอีกครั้ง','Draft restored. Review settings and re-enter credentials.'));
 
 // Window buttons stay outside the form so a pending connection cannot disable them.
 function windowAction(action,edge=0){
@@ -246,5 +310,28 @@ windowAction('ready');
 
 
 window.profilesUI={profiles,add(items){
- profiles.push(...items);store.set('connections',profiles);load(items[0].uid)
+ writeProfiles([...profiles,...items]);load(items[0].uid)
 }};
+
+// Only successful connections are eligible. Never replay startup SQL or a transaction.
+async function restoreServers(){
+ const pending=profiles.filter(p=>p.resumeOnOpen===true && p.remember===true);
+ if(!pending.length)return;
+ const last=store.get('lastConnection','');
+ pending.sort((a,b)=>Number(a.uid===last)-Number(b.uid===last));
+ manager.inert=true;
+ try{
+   for(const p of pending){
+     status(localText('กำลังเชื่อมต่ออีกครั้ง · ','Reconnecting · ')+p.name);
+     try{
+       // LocalVault fills only explicitly provided empty fields, after checking scope.
+       const answer=await rpc('connect',{...p,startup:'',password:'',sshPassword:'',keyPass:''});
+       addServer(p,answer,stopRestoring);
+     }catch{
+       if(!draft)load(p.uid);
+       toast(p.name+localText(' · เชื่อมต่อไม่ได้ กรุณาตรวจสอบแล้วเชื่อมต่ออีกครั้ง',' · Reconnect failed. Review the profile and connect again.'),true);
+     }
+   }
+ }finally{manager.inert=false;status('')}
+}
+restoreServers();

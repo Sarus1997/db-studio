@@ -15,6 +15,7 @@ const start=button(localText('เริ่มธุรกรรม',"Begin trans
 const commit=button(localText('ยืนยันการเปลี่ยนแปลง',"Commit changes"),()=>transition('commit'),'Commit');
 const rollback=button(localText('ยกเลิกการเปลี่ยนแปลง',"Roll back changes"),()=>transition('rollback'),'Rollback');
 const add=button(localText('เปิดอีกเซิร์ฟเวอร์',"Open another server"),()=>select(null),icon('plus',14),' Server');
+const disconnectButton=button(localText('ตัดการเชื่อมต่อเซิร์ฟเวอร์ปัจจุบัน','Disconnect current server'),()=>active&&disconnect(active),'Disconnect');
 const addSQL=button(localText('เปิดแท็บ SQL (Ctrl+T)',"Open SQL tab (Ctrl+T)"),()=>newSql(active),icon('plus',14),' SQL');
 const stop=button('Stop Query · current server',async()=>{
  const s=active;
@@ -26,7 +27,7 @@ const side=button('Sidebar',()=>active?.current.frame.contentWindow.toggleSideba
 export function showTools(){toolbox(active,servers)}
 const tools=el('div',{class:'document-strip'},tabs,addSQL,side,undo,redo,stop,summary,start,commit,rollback);
 const stage=el('section',{id:'stage'});
-const head=el('div',{class:'server-strip'},el('div',{class:'studio-wordmark'},el('img',{src:'icon.png',width:24,height:24}),'DB Studio'),serverList,add,button('Tools · S2R Labs',showTools,icon('gear'),'Tools'));
+const head=el('div',{class:'server-strip'},el('div',{class:'studio-wordmark'},el('img',{src:'icon.png',width:24,height:24}),'DB Studio'),serverList,disconnectButton,add,button('Tools · S2R Labs',showTools,icon('gear'),'Tools'));
 document.body.prepend(head,tools,stage);
 function transactionUI(){
  if(!active)return;
@@ -42,6 +43,7 @@ function draw(){
  const open=servers.length>0;
  document.body.classList.toggle('has-servers',open);
  document.body.classList.toggle('working',!!active);
+ disconnectButton.hidden=!active;
  head.hidden=!open;tools.hidden=stage.hidden=!active;
  document.querySelector('#connections').hidden=!!active;
  serverList.replaceChildren(...servers.map(s=>{
@@ -122,12 +124,13 @@ function closeTab(t){
 }
 async function disconnect(s){
  if(s.busy||s.closing)return toast(localText('รอให้คำสั่งเสร็จก่อน',"Wait for pending commands"),true);
- if(!confirm(localText('ปิดทุกแท็บของ ',"Close all tabs for ")+s.name+localText(' หรือไม่?',"?")+(s.tx?localText('\nธุรกรรมที่ยังไม่ Commit จะถูก Rollback',"\nPending transactions will be rolled back."):'')))return;
+ if(!confirm(localText('ตัดการเชื่อมต่อและปิดทุกแท็บของ ',"Disconnect and close all tabs for ")+s.name+localText(' หรือไม่?',"?")+(s.tx?localText('\nธุรกรรมที่ยังไม่ Commit จะถูก Rollback',"\nPending transactions will be rolled back."):'')))return;
  s.closing=true;
  try{
   await send('disconnect',{discard:true},s.token);
   clearInterval(s.timer);s.tabs.forEach(t=>{clearTimeout(t.startTimer);t.frame.remove()});
   servers.splice(servers.indexOf(s),1);
+  if(!servers.some(other=>other.profileId===s.profileId))s.onDisconnect?.(s.profileId);
   select(s===active?servers.at(-1)||null:active);
  }catch(e){s.closing=false;toast(e.message,true)}
 }
@@ -191,11 +194,11 @@ async function request(t,op,b){
   s.busy--;t.pending--;transactionUI();
  }
 }
-export function addServer(p,answer){
+export function addServer(p,answer,onDisconnect){
  const existing=new Set(servers.map(v=>v.name));
  let name=p.name;for(let n=2;existing.has(name);n++)name=p.name+' ('+n+')';
  const scope=JSON.stringify([p.engine,p.host,p.port,p.user,p.database,p.sshHost,p.sshPort,p.sshUser,p.pipe]);
- const s={name,scope,lib:library(scope),queries:0,undo:[],redo:[],readOnly:p.readOnly,environment:p.environment,engine:p.engine,database:p.engine==='mysql'?p.database:'',user:p.user,color:p.color,fullStatus:p.fullStatus,hidePattern:!!p.hidePattern,
+ const s={name,scope,profileId:p.uid,onDisconnect,lib:library(scope),queries:0,undo:[],redo:[],readOnly:p.readOnly,environment:p.environment,engine:p.engine,database:p.engine==='mysql'?p.database:'',user:p.user,color:p.color,fullStatus:p.fullStatus,hidePattern:!!p.hidePattern,
  token:answer.token,version:answer.version,uid:++serial,tabs:[],sequence:0,busy:0,tx:false};
  s.catalog=new Catalog();
  s.invalidate=(origin,manual=false)=>{
