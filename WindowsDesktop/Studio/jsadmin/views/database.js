@@ -13,7 +13,7 @@ export const databaseViews = {
   async tables(box) {
     const db = S.db, list = S.tables, info = currentDb(), sel = new Set();
     let bulkBusy = false;
-    const filter = el('input', { type: 'search', placeholder: 'Filter tables…' });
+    const filter = el('input', { type: 'search', placeholder: 'Filter tables…',value:S.tableSearch||'' });
     const bulkCount = el('span', { class: 'muted' }, '');
     const bulkAct = el('select', {}, [
       ['', '— Batch Action —'], ['ANALYZE', 'Analyze'], ['OPTIMIZE', 'Optimize'],
@@ -49,6 +49,7 @@ export const databaseViews = {
 
     const tbody = el('tbody', {}), boxes = [];
     const draw = () => {
+      S.tableSearch=filter.value;
       const q = filter.value.toLowerCase();
       boxes.length = 0;
       tbody.replaceChildren(...list.filter((tb) => !q || tb.name.toLowerCase().includes(q)).map((tb) => {

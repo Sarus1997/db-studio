@@ -44,9 +44,12 @@ export function tabsFor() {
 
 export function goTab(db, table, tab) {
   if(window.pane && S.mysql && tab==='sql' && !S.draft){window.pane.newSql();return}
-  if(window.pane && S.mysql && !table && (window.pane.config.sql||window.pane.config.table) && tab==='databases'){window.pane.database(null);return}
-  if(window.pane && S.mysql && table && !S.pendingFilter && !S.pendingQ && tab!=='sql' && (S.table!==table||S.db!==db||window.pane.config.sql)){
-    window.pane.table(db,table,undefined,tab);return;
+  if(window.pane&&S.mysql&&tab!=='sql'){
+    const search=S.pendingFilter||S.pendingQ?{filter:S.pendingFilter,q:S.pendingQ}:null;
+    S.pendingQ=null;S.pendingFilter=null;
+    if(!table&&(S.table||S.db!==(db||null)||window.pane.config.sql))return window.pane.database(db,tab);
+    if(table&&(S.table!==table||S.db!==db||window.pane.config.sql))return window.pane.table(db,table,undefined,tab,search);
+    if(search)return window.openView(tab,search);
   }
   if (hashFor(db, table) === location.hash) {
     S.tab = tab;

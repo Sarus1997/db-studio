@@ -1,7 +1,7 @@
 import { S, store, hashFor, enc } from '../core/state.js';
 import { t } from '../core/i18n.js';
 import { $, el, icon } from '../core/dom.js';
-import { api, getSchema } from '../core/api.js';
+import { api } from '../core/api.js';
 import { goTab } from '../core/nav.js';
 
 const dbTablesCache = new Map();
@@ -11,7 +11,18 @@ let filterTimer;
 let lastFilter = '';
 const collapsedMatches = new Set();
 let lastAutoDb = null;
+let lastBranches='';
+function branches(){
+  return JSON.stringify([getOpenDbs(),getClosedGroups(),store.get('side_open_cols',{})]);
+}
+export function syncBranches(){
+  if(lastBranches&&lastBranches!==branches())renderSide();
+}
 let lastAutoTableKey = null;
+let currentColumns=null;
+export function resetTree(){
+  dbTablesCache.clear();dbErrors.clear();currentColumns=null;S.schema=null;
+}
 
 function getOpenDbs() {
   const saved = store.get('side_open_dbs', {});
@@ -39,11 +50,12 @@ function toggleGroup(key) {
 function ensureDbTables(dbName) {
   if (dbLoading.has(dbName)) return;
   dbLoading.add(dbName);
+  const revision=window.pane?.revision();
   api('tables?db=' + enc(dbName))
     .then((tbls) => {
-      dbTablesCache.set(dbName, Array.isArray(tbls) ? tbls : []);
+      if(revision===window.pane?.revision())dbTablesCache.set(dbName, Array.isArray(tbls) ? tbls : []);
     })
-    .catch((e) => { dbErrors.set(dbName,e.message); })
+    .catch((e) => { if(revision===window.pane?.revision())dbErrors.set(dbName,e.message); })
     .finally(() => {
       dbLoading.delete(dbName);
       renderSide();
@@ -139,6 +151,10 @@ function animateTree(side, previous) {
 
 function dbItem(d, q, openDbs, openColsMap) {
   const isCur = d.name === S.db;
+  if(!isCur&&!dbTablesCache.has(d.name)&&(openDbs[d.name]||q)){
+    const shared=window.pane?.cachedTables(d.name);
+    if(shared)dbTablesCache.set(d.name,shared);
+  }
   const cachedTables = isCur ? S.tables : dbTablesCache.get(d.name);
   const allTables = Array.isArray(cachedTables) ? cachedTables : [];
   const tblMatches = allTables.filter((tb) => !q || tb.name.toLowerCase().includes(q));
@@ -167,7 +183,8 @@ function dbItem(d, q, openDbs, openColsMap) {
     ensureDbTables(d.name);
   }
 
-  const activeCols = (isCur && S.table && S.schema?.db === S.db) ? S.schema.tables?.[S.table]?.columns : null;
+  const activeCols = isCur && S.table && (S.schema?.db===S.db && S.schema.tables?.[S.table]?.columns ||
+      (currentColumns?.db===S.db && currentColumns.table===S.table && currentColumns.columns));
   const colKey = `${d.name}.${S.table}`;
 
   return el('li', {},
@@ -276,13 +293,18 @@ export function renderSide() {
     lastAutoTableKey = null;
   }
 
-  if (S.db && S.table && (!S.schema || S.schema.db !== S.db) && !S.schemaLoading) {
-    S.schemaLoading = true;
-    getSchema()
-      .then(() => { S.schemaLoading = false; renderSide(); })
-      .catch(() => { S.schemaLoading = false; });
+  if(S.db&&S.table&&S.schema?.db!==S.db&&!S.schemaLoading&&
+     (currentColumns?.db!==S.db||currentColumns.table!==S.table)){
+    const {db,table}=S,revision=window.pane?.revision();
+    S.schemaLoading=true;
+    api('structure',{db,table}).then(st=>{
+      S.schemaLoading=false;
+      if(revision===window.pane?.revision()&&db===S.db&&table===S.table)currentColumns={db,table,columns:st.columns};
+      renderSide();
+    }).catch(()=>{S.schemaLoading=false});
   }
 
+  lastBranches=branches();
   const openDbs = getOpenDbs();
   const openColsMap = store.get('side_open_cols', {});
   const closedGroups = getClosedGroups();

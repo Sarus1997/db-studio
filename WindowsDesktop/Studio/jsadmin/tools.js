@@ -95,12 +95,12 @@ function profiles(){
 }
 function about(){
  const msg=el('p',{class:'muted'});
- return [el('div',{class:'about-s2r'},el('strong',{},'S2R'),el('div',{},el('h2',{},'S2R Labs'), 'DB Studio 1.3.0 · Windows x64')),
- el('h3',{},'Changelog'),el('p',{},'1.3.0   ·   SQL Library, Stop Query, Read Only, Undo / Redo, Backup & Restore'),
+ return [el('div',{class:'about-s2r'},el('strong',{},'S2R'),el('div',{},el('h2',{},'S2R Labs'), 'DB Studio 1.3.1 · Windows x64')),
+ el('h3',{},'Changelog'),el('p',{},'1.3.1   ·   Faster table and database switching, shared metadata, manual refresh'),el('p',{},'1.3.0   ·   SQL Library, Stop Query, Read Only, Undo / Redo, Backup & Restore'),
  el('p',{},'1.2.0   ·   Multiple servers, tabs, spreadsheet paste, transactions'),
  el('p',{},'1.1   ·   SSH, TLS, themes, S2R Labs'),
  el('div',{class:'bar'},btn('Check local MSI',async()=>{const v=await send('updateCheck',{});if(v)msg.textContent=v}),
- btn('Export diagnostics',async()=>{const payload=JSON.stringify({app:'DB Studio',version:'1.3.0',platform:'Windows x64',utc:new Date().toISOString(),errors:issues},null,2);if(confirm(payload))await send('report',{payload})})),msg];
+ btn('Export diagnostics',async()=>{const payload=JSON.stringify({app:'DB Studio',version:'1.3.1',platform:'Windows x64',utc:new Date().toISOString(),errors:issues},null,2);if(confirm(payload))await send('report',{payload})})),msg];
 }
 const issues=[];
 window.recordIssue=()=>{issues.unshift({utc:new Date().toISOString(),code:'UI_ERROR'});issues.length=Math.min(issues.length,20)};
@@ -155,7 +155,7 @@ export function toolbox(s,servers){
     if(!db&&s.engine==='mysql')throw Error('Select a database');
     if(op==='restore'&&s.readOnly)throw Error('Read Only');
     s.busy++;s.transitioning=true;
-    try{if(await send(op,{db},s.token)){logChange(s,op);alert(op+' · OK');if(op==='restore')dlg.close()}}
+    try{if(await send(op,{db},s.token)){if(op==='restore')s.invalidate();logChange(s,op);alert(op+' · OK');if(op==='restore')dlg.close()}}
     finally{s.busy--;s.transitioning=false}
    };
    return [el('h3',{},s.name+' · '+(db||s.engine)),el('p',{},s.engine==='mysql'?L('เฉพาะออบเจ็กต์ที่มองเห็น กู้คืนไปยังฐานว่างชื่อเดิม ใช้เฉพาะไฟล์ที่เชื่อถือได้','Visible objects only. Restore to an empty database of the same name. Use trusted files only.'):'SQLite · main'),

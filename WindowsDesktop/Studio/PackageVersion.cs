@@ -23,7 +23,7 @@ static class PackageVersion {
         try{
             if(Read(db,"Manufacturer")!="S2R Labs"||Read(db,"ProductName")!="DB Studio"||!Guid.TryParse(Read(db,"UpgradeCode"),out var code)||code!=Guid.Parse("A8A55871-8270-4C13-8B49-FD63B3FAD29E"))throw new InvalidDataException("Not DB Studio");
             var version=Version.Parse(Read(db,"ProductVersion"));
-            return "DB Studio "+version+(version>new Version(1,3,0)?" · Newer version available":" · No newer version")+" · Metadata only. Signature not verified.";
+            return "DB Studio "+version+(version>new Version(1,3,1)?" · Newer version available":" · No newer version")+" · Metadata only. Signature not verified.";
         }finally{MsiCloseHandle(db);}
     }
 }

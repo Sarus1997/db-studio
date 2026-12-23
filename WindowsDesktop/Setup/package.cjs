@@ -28,7 +28,7 @@ function tree(dir){
 const content=tree(root);
 fs.writeFileSync(output,[
  '<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">',
- '<Package Name="DB Studio" Manufacturer="S2R Labs" Version="1.3.0" Language="1033" Scope="perUser" UpgradeCode="A8A55871-8270-4C13-8B49-FD63B3FAD29E" InstallerVersion="500">',
+ '<Package Name="DB Studio" Manufacturer="S2R Labs" Version="1.3.1" Language="1033" Scope="perUser" UpgradeCode="A8A55871-8270-4C13-8B49-FD63B3FAD29E" InstallerVersion="500">',
  '<MajorUpgrade DowngradeErrorMessage="A newer version of DB Studio is already installed."/>',
  '<MediaTemplate EmbedCab="yes" CompressionLevel="medium"/>',
  '<Icon Id="Studio.ico" SourceFile="'+xml(path.join(root,'DBStudio.exe'))+'"/><Property Id="ARPPRODUCTICON" Value="Studio.ico"/>',

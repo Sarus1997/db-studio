@@ -62,7 +62,7 @@ export function renderTopbar() {
         'aria-label': curLang === 'th' ? 'ตั้งค่ารูปลักษณ์' : 'Appearance settings',
         onclick: () => openAppearance()
       }, icon('gear', 14))),
-    authed ? el('button', { class: 'icon-btn sm', title: t('refresh'), onclick: () => S.tab==='sql'?renderSide():route() }, icon('refresh', 14)) : null,
+    authed ? el('button', { class: 'icon-btn sm', title: t('refresh'), onclick: () => window.refreshPane?window.refreshPane():route() }, icon('refresh', 14)) : null,
     authed && !window.pane ? el('button', {
       class: 'sm logout-btn',
       title: t('logout'),

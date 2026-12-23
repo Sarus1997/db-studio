@@ -38,17 +38,14 @@ export async function reloadTables() {
   renderSide();
 }
 
-const schemaRequests = new Map();
+// The shell coalesces concurrent schema requests across panes.
 export async function getSchema() {
   const db = S.db;
   if (!db) return null;
   if (S.schema?.db === db) return S.schema;
-  if (!schemaRequests.has(db)) {
-    const promise = api('schema?db=' + enc(db)).then(data => ({...data,db})).finally(()=>schemaRequests.delete(db));
-    schemaRequests.set(db,promise);
-  }
-  const schema = await schemaRequests.get(db);
-  if (S.db === db && S.auth.authenticated) S.schema = schema;
+  const revision=window.pane?.revision();
+  const schema={...await api('schema?db='+enc(db)),db};
+  if (S.db === db && S.auth.authenticated && revision===window.pane?.revision()) S.schema = schema;
   return schema;
 }
 

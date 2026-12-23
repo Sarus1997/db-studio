@@ -27,11 +27,11 @@ try {
  Invoke-StudioSignature "$out\DBStudio.exe"
  node Setup/package.cjs $out "$build\Studio.wxs"
  if($LASTEXITCODE){throw 'Generation of WiX package failed'}
- & "$tools\wix.exe" build -arch x64 "$build\Studio.wxs" -intermediateFolder "$build\obj" -pdbtype none -out "$build\DBStudio-1.3.0-x64.msi"
+ & "$tools\wix.exe" build -arch x64 "$build\Studio.wxs" -intermediateFolder "$build\obj" -pdbtype none -out "$build\DBStudio-1.3.1-x64.msi"
  if($LASTEXITCODE){throw 'WiX build failed'}
- $package="$build\DBStudio-1.3.0-x64.msi"
+ $package="$build\DBStudio-1.3.1-x64.msi"
  Invoke-StudioSignature $package
  $release=New-Item -ItemType Directory -Force -Path "$PSScriptRoot\Release"
  Copy-Item -LiteralPath $package -Destination $release.FullName
- Write-Host "$release\DBStudio-1.3.0-x64.msi"
+ Write-Host "$release\DBStudio-1.3.1-x64.msi"
 } finally {Pop-Location}

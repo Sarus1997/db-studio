@@ -58,7 +58,7 @@ export function renderMain() {
   const tab = S.tab;
   const loading = el('div', { class: 'studio-loading', role:'status' }, document.documentElement.lang==='th'?'กำลังโหลด…':'Loading…');
   box.append(loading);
-  Promise.resolve().then(() => { if (box.isConnected) return views[tab](box); }).catch(e => {
+  return Promise.resolve().then(() => { if (box.isConnected) return views[tab](box); }).catch(e => {
     if (!box.isConnected) return;
     box.replaceChildren(el('div',{class:'banner',role:'alert'},e.message),
       el('button',{class:'primary',onclick:renderMain},t('retry')));
@@ -84,7 +84,7 @@ export async function route() {
       showLoginScreen();
       return;
     }
-    const h = parseHash();
+    const h = parseHash(), revision=window.pane?.revision();
     const dbs = await api('databases');
     if (seq !== routeSeq) return;
     if (h.db && !dbs.some((x) => x.name === h.db)) {
@@ -94,13 +94,14 @@ export async function route() {
     const tables = h.db ? await api('tables?db=' + enc(h.db)) : [];
     if (seq !== routeSeq) return;
     S.dbs = dbs; S.db = h.db; S.tables = tables;
+    window.pane?.loaded(revision);
 
     S.table = h.table && S.tables.some((tb) => tb.name === h.table) ? h.table : null;
     if (S.db && S.table) pushRecent(S.db, S.table);
 
     const key = (S.db || '') + '/' + (S.table || '');
     if (key !== S.key) {
-      S.key = key;
+      S.key = key;S.tableSearch='';
       S.schema = null;
       S.browse = {
         page: 1,
@@ -124,7 +125,7 @@ export async function route() {
     app.classList.remove('is-login');
     renderSide();
     renderTopbar();
-    renderMain();
+    await renderMain();
     if (entering) showAuthChange('in');
   } catch (e) {
     if (seq !== routeSeq) return;

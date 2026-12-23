@@ -121,6 +121,11 @@ async function users(action,b){
 }
 export async function api(path,body={}){
  const [op,q]=path.split('?'),b={...Object.fromEntries(new URLSearchParams(q)),...body};
+ if(window.pane&&['databases','tables','structure','schema','collations'].includes(op))
+    return window.pane.catalog([op,b.db,b.table],()=>resolveApi(op,b));
+ return resolveApi(op,b);
+}
+async function resolveApi(op,b){
  const {db,table,name}=b,T=full(db,table);
  if(op.startsWith('row/'))return rowAction(op.slice(4),b);
  if(op.startsWith('user/'))return users(op.slice(5),b);
@@ -150,12 +155,12 @@ export async function api(path,body={}){
  }
  case 'table/empty':return query('TRUNCATE TABLE '+T);
  case 'schema':{
-    const tables=Object.fromEntries((await tableList(db)).map(t=>[t.name,{...t,columns:[]}]));
+    const tables=Object.fromEntries((await (S.fullStatus===false?tableList(db):api("tables",{db}))).map(t=>[t.name,{...t,columns:[]}]));
     for(const c of await columns(db))tables[c.t]?.columns.push(c);
     return {tables,fks:await foreign(db)};
  }
  case 'structure':{
-    const meta=(await tableList(db)).find(t=>t.name===table);
+    const meta=(await (S.fullStatus===false?tableList(db):api('tables',{db}))).find(t=>t.name===table);
     if(!meta)throw new Error('ไม่พบตาราง');
     const indexes=new Map();
     if(meta.type!=='view')for(const [name,non,col,type] of await rows('SELECT INDEX_NAME,NON_UNIQUE,COLUMN_NAME,INDEX_TYPE FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=@p0 AND TABLE_NAME=@p1 ORDER BY INDEX_NAME,SEQ_IN_INDEX',[db,table])){

@@ -187,7 +187,7 @@ const manager=el('section',{id:'connections'},
  el('div',{class:'caption'},localText('โปรไฟล์ที่บันทึกไว้',"Saved profiles")),sidebar,remove,el('button',{class:'lab-entry',onclick:showTools},icon('gear'), ' Tools · S2R Labs'),
  el('details',{class:'appearance-dock'},el('summary',{},localText('ธีมและสี',"Appearance")),themePicker().panel)),
  el('form',{novalidate:'novalidate',onsubmit:e=>{e.preventDefault();connect(false)}},
- el('div',{class:'intro'},title,el('small',{},'v1.3.0')),
+ el('div',{class:'intro'},title,el('small',{},'v1.3.1')),
  el('div',{class:'nav'},tabs),sections,
  notice,el('div',{class:'foot'},el('button',{type:'button',onclick:save},localText('บันทึกโปรไฟล์',"Save profile")),el('button',{type:'button',onclick:()=>connect(true)},localText('ทดสอบการเชื่อมต่อ',"Test connection")),el('button',{class:'primary',type:'submit'},localText('เชื่อมต่อ  →',"Connect  →"))))));
 document.body.append(manager);

@@ -12,10 +12,10 @@ export async function openCommandPalette() {
     { label: `${t('server')} — ${t('tab_users')}`, kind: t('server'), act: () => goTab(null, null, 'users') },
     { label: 'SQL Studio', kind: 'SQL', act: () => goTab(S.db, S.table, 'sql') },
   ];
-  S.dbs.forEach((d) => items.push({ label: d.name, kind: d.system ? 'System DB' : 'DB', act: () => go(d.name) }));
-  S.tables.forEach((tb) => items.push({ label: `${S.db}.${tb.name}`, kind: tb.type, act: () => go(S.db, tb.name) }));
+  S.dbs.forEach((d) => items.push({ label: d.name, kind: d.system ? 'System DB' : 'DB', act: () => goTab(d.name,null,"tables") }));
+  S.tables.forEach((tb) => items.push({ label: `${S.db}.${tb.name}`, kind: tb.type, act: () => goTab(S.db,tb.name,"browse") }));
   store.get('recent', []).forEach((r) => {
-    if (r.db !== S.db) items.push({ label: `${r.db}.${r.table}`, kind: t('side_recent'), act: () => go(r.db, r.table) });
+    if (r.db !== S.db) items.push({ label: `${r.db}.${r.table}`, kind: t('side_recent'), act: () => goTab(r.db,r.table,"browse") });
   });
 
   const inp = el('input', { placeholder: t('cmd_ph'), style: 'width:100%' });

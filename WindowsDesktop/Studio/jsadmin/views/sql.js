@@ -4,7 +4,7 @@ import { S, enc, store } from '../core/state.js';
 import { KEYWORDS } from '../core/constants.js';
 import { t } from '../core/i18n.js';
 import { el, put, toast } from '../core/dom.js';
-import { api, getSchema, loadDbs, reloadTables, runSql, runSqlMulti } from '../core/api.js';
+import { api, getSchema, runSql, runSqlMulti } from '../core/api.js';
 import { formatSqlText, qi, splitSqlStatements } from '../core/sql-utils.js';
 import { showResults } from '../components/data-table.js';
 import { attachAutocomplete } from '../components/sql-autocomplete.js';
@@ -59,8 +59,7 @@ export const sqlViews = {
         }
         if(!/password|identified\s+(by|with)|secret|token/i.test(sqlText)) store.set('history', [sqlText, ...store.get('history', []).filter((x) => x !== sqlText)].slice(0, 40));
         fillHist();
-        await loadDbs();
-        if (box.isConnected && S.db===db) await reloadTables();
+        if(window.pane.needsCatalog())await window.refreshCatalog();
       } catch (e) {
         out.replaceChildren(el('p', { class: 'error', role: 'alert' }, e.message));
       } finally { running = false; }

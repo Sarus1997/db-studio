@@ -1,3 +1,4 @@
+import {Catalog,changesCatalog,changesRows} from './core/catalog.js';
 const localText=(th,en)=>document.documentElement.lang==='en'?en:th;
 import {toolbox,library,recordSql,logChange,activity} from './tools.js';
 import {el,icon,toast} from './core/dom.js';
@@ -64,14 +65,45 @@ function draw(){
  for(const s of servers)for(const t of s.tabs)t.frame.hidden=active?.current!==t;
  for(const list of [tabs,serverList])list.querySelector('.selected')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
+// Keep the previous pane painted but non-interactive while a new pane starts.
+let backdrop=null;
+function finishOpen(t){
+ if(!t)return;
+ t.ready=true;clearTimeout(t.startTimer);t.frame.classList.remove('starting');
+ if(active?.current===t)endPreview();
+}
+function endPreview(){
+ if(backdrop){backdrop.classList.remove('last-pane');backdrop.inert=false;backdrop=null}
+ stage.classList.remove('switching');
+}
+function resume(t){
+ const win=t.frame.contentWindow;
+ if(!t.ready||!win?.resumePane)return;
+ const reason=t.stale;
+ t.stale=null;
+ win.resumePane(reason);
+}
 function select(s,t=s?.current){
+ const previous=active?.current;
+ if(previous===t&&active===s){draw();return}
+ const visible=backdrop||previous?.frame;
+ endPreview();
+ if(t&&!t.ready){
+   if(previous?.server===s&&visible?.isConnected&&visible!==t.frame){
+     backdrop=visible;backdrop.classList.add('last-pane');backdrop.inert=true;
+   }
+   stage.classList.add('switching');
+ }
  active=s;
  if(s)s.current=t;
  draw();
- if(t)t.frame.contentWindow?.focus();
+ if(t){resume(t);t.frame.contentWindow?.focus()}
 }
 function create(s,options){
  const t={id:crypto.randomUUID(),...options,server:s,frame:el('iframe',{title:options.title,src:'/index.html',class:'studio-pane'})};
+ t.side=s.current?.frame.contentWindow?.sidebarState?.();
+ t.frame.classList.add('starting');
+ t.startTimer=setTimeout(()=>finishOpen(t),850);
  s.tabs.push(t);stage.append(t.frame);select(s,t);
 }
 function newSql(s){
@@ -85,7 +117,7 @@ function closeTab(t){
  if(s.tabs.length===1)return disconnect(s);
  if(t.pending)return toast(localText('รอให้คำสั่งในแท็บนี้เสร็จก่อน',"Wait for this tab to finish"),true);
  if((t.dirty||t.frame.contentDocument?.querySelector('dialog[open],.cell-editable input'))&&!confirm(localText('ปิดแท็บ SQL นี้หรือไม่?',"Close this SQL tab?")))return;
- const index=s.tabs.indexOf(t);s.tabs.splice(index,1);t.frame.remove();
+ const index=s.tabs.indexOf(t);s.tabs.splice(index,1);clearTimeout(t.startTimer);t.frame.remove();
  select(s,t===s.current?s.tabs[Math.max(index-1,0)]:s.current);
 }
 async function disconnect(s){
@@ -94,7 +126,7 @@ async function disconnect(s){
  s.closing=true;
  try{
   await send('disconnect',{discard:true},s.token);
-  clearInterval(s.timer);s.tabs.forEach(t=>t.frame.remove());
+  clearInterval(s.timer);s.tabs.forEach(t=>{clearTimeout(t.startTimer);t.frame.remove()});
   servers.splice(servers.indexOf(s),1);
   select(s===active?servers.at(-1)||null:active);
  }catch(e){s.closing=false;toast(e.message,true)}
@@ -110,10 +142,17 @@ async function transition(action){
   s.tx=await send('transaction',{action},s.token);
   logChange(s,action);s.undo=[];s.redo=[];
   s.transitioning=false;
-  if(action!=='begin')for(const t of s.tabs)t.frame.contentWindow?.syncResults?.(action);
+  if(action!=='begin')syncViews(s,action);
   toast(s.name+' · '+action.toUpperCase());
  }catch(e){toast(e.message,true)}
  finally{s.transitioning=false;s.busy--;draw()}
+}
+function syncViews(s,reason,except=null){
+ for(const tab of s.tabs){
+   if(tab===except)continue;
+   tab.stale=reason;
+   if(!except&&tab===active?.current)resume(tab);
+ }
 }
 async function request(t,op,b){
  const s=t.server;
@@ -130,10 +169,14 @@ async function request(t,op,b){
   }
   const result=await send(op,b,s.token);
   if(op==='grid'){
+   syncViews(s,'edit',t);
    s.undo.push(structuredClone(b));if(s.undo.length>100)s.undo.shift();s.redo=[];
    logChange(s,'EDIT · '+b.db+'.'+b.table+' · '+result.count);
   }else if(op==='sql'){
-   if(writing||/\b(INSERT|DELETE|UPDATE|REPLACE|TRUNCATE|DROP|ALTER|CREATE|CALL)\b/i.test(b.sql)&&!/^\s*SHOW/i.test(b.sql)){
+   const ddl=changesCatalog(b.sql);
+   if(ddl)s.invalidate(t);
+   if(writing||ddl||changesRows(b.sql)){
+    syncViews(s,'SQL',t);
     s.undo=[];s.redo=[];logChange(s,'SQL · '+(b.sql.trim().match(/^\w+/)?.[0]||'statement').toUpperCase()+' · '+(result.results[0]?.affectedRows??'—'));
    }
    if(b.userQuery||/^\s*SELECT \* FROM/i.test(b.sql))t.frame.contentWindow.showStats?.(result);
@@ -154,6 +197,16 @@ export function addServer(p,answer){
  const scope=JSON.stringify([p.engine,p.host,p.port,p.user,p.database,p.sshHost,p.sshPort,p.sshUser,p.pipe]);
  const s={name,scope,lib:library(scope),queries:0,undo:[],redo:[],readOnly:p.readOnly,environment:p.environment,engine:p.engine,database:p.engine==='mysql'?p.database:'',user:p.user,color:p.color,fullStatus:p.fullStatus,hidePattern:!!p.hidePattern,
  token:answer.token,version:answer.version,uid:++serial,tabs:[],sequence:0,busy:0,tx:false};
+ s.catalog=new Catalog();
+ s.invalidate=(origin,manual=false)=>{
+   s.catalog.clear();
+   for(const tab of s.tabs){
+     tab.metaDirty=true;
+     tab.frame.contentWindow?.resetTree?.();
+     if(tab!==origin&&!manual)tab.stale='refresh';
+   }
+   if(!origin&&active===s)resume(s.current);
+ };
  servers.push(s);
  const retry=p.autoReconnect&&p.engine!=='sqlite'&&!(p.transport==='ssh'&&Number(p.localPort));
  monitor(s,answer.ping,retry);
@@ -164,27 +217,34 @@ window.attachPane=win=>{
  if(!t)throw Error(localText('ไม่พบแท็บ',"Tab unavailable"));
  const s=t.server;
  return {
-  config:{scope:s.scope,readOnly:s.readOnly,environment:s.environment,name:s.name,engine:s.engine,db:t.db,table:t.table||t.context,view:t.view,statement:t.statement,sql:t.sql,home:t.home,uid:s.uid,
+  config:{scope:s.scope,readOnly:s.readOnly,environment:s.environment,name:s.name,engine:s.engine,db:t.db,table:t.table||t.context,view:t.view,search:t.search,statement:t.statement,sql:t.sql,home:t.home,uid:s.uid,
    user:s.user,version:s.version,fullStatus:s.fullStatus,hidePattern:s.hidePattern,color:s.color},
+  catalog:(key,load)=>s.catalog.read(key,load),cachedTables:db=>s.catalog.peek(['tables',db,null]),
+  invalidate:()=>s.invalidate(t,true),revision:()=>s.catalog.version,
+  needsCatalog:()=>!!t.metaDirty,loaded:version=>{if(version===s.catalog.version)t.metaDirty=false},
+  side:t.side,ready:()=>{finishOpen(t);if(active?.current===t&&t.stale)resume(t)},
   request:(op,b)=>request(t,op,b),newSql:()=>newSql(s),manager:()=>select(null),close:()=>closeTab(t),
   activity,history:sql=>recordSql(s,t,sql,true),draft:sql=>recordSql(s,t,sql,false),
   changed:(db,table,key,col)=>s.undo.some(b=>b.db===db&&b.table===table&&b.changes.some(c=>Object.hasOwn(c.values,col)&&Object.keys(c.key).every(k=>Object.hasOwn(key,k)&&String(key[k])===String(c.key[k])))),
   manual:()=>s.tx,dirty:val=>{if(t.dirty!==val){t.dirty=val;draw()}},
-  table:(db,table,statement,view)=>{
+  table:(db,table,statement,view,search)=>{
     const found=s.tabs.find(v=>v.table===table&&v.db===db);
     if(found){
       select(s,found);
-      found.frame.contentWindow?.openView?.(view||'browse');
-    }else create(s,{db,table,statement,view,title:table});
+      if(view)found.frame.contentWindow?.openView?.(view,search);
+    }else create(s,{db,table,statement,view,search,title:table});
   },
-  database:db=>{
-    const found=s.tabs.find(v=>!v.sql&&!v.table&&v.db===db);
-    if(found)select(s,found);else create(s,{db,title:db||localText('ฐานข้อมูล',"Database")});
+  database:(db,view)=>{
+    db=db||'';
+    const found=s.tabs.find(v=>!v.sql&&!v.table&&(v.db||'')===db);
+    if(found){select(s,found);if(view)found.frame.contentWindow?.openView?.(view)}
+    else create(s,{db,view,title:db||localText('ฐานข้อมูล',"Database")});
   }
  };
 };
 
 window.addEventListener('keydown',e=>{
+ if(active&&e.key==='F5'&&!document.querySelector('dialog[open]')){e.preventDefault();active.current.frame.contentWindow?.refreshPane?.()}
  if(active&&e.ctrlKey&&e.key.toLowerCase()==='t'){e.preventDefault();newSql(active)}
 });
 
@@ -197,7 +257,7 @@ function monitor(s,interval,retry){
      if(await send('health',{},s.token)||s.busy||s.tx||s.closing)return;
      if(!retry){clearInterval(s.timer);return toast(s.name+' · Offline',true)}
      s.busy++;s.transitioning=true;
-     try{await send('reconnect',{},s.token);toast(s.name+' · Reconnected');s.offline=false}
+     try{await send('reconnect',{},s.token);toast(s.name+' · Reconnected');s.offline=false;s.invalidate()}
      finally{s.busy--;s.transitioning=false;transactionUI()}
    }catch(e){if(!s.offline)toast(s.name+' · '+e.message,true);s.offline=true}
    finally{s.checking=false}
@@ -213,7 +273,7 @@ async function reverse(s,action){
   await send('grid',{...b,changes},s.token);
   s[action==='undo'?'redo':'undo'].push(stack.pop());logChange(s,action);
   s.transitioning=false;
-  for(const t of s.tabs)t.frame.contentWindow?.syncResults?.(action);
+  syncViews(s,action);
   toast(action+' · '+b.table);
  }catch(e){toast(e.message,true)}
  finally{s.transitioning=false;s.busy--;transactionUI()}
