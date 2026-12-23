@@ -322,7 +322,7 @@ export function renderSide() {
 
   const nodes = [
     el('div', { class: 'brand' },
-      el('div', { class: 'brand-left' }, el('div', { class: 'brand-logo' }, 'JS'), el('strong', {}, 'DB Studio')),
+      el('div', { class: 'brand-left' }, el('div', { class: 'brand-logo', 'aria-hidden': 'true' }), el('strong', {}, 'DB Studio')),
       el('span', { class: 'sub' }, 'MariaDB')),
     searchInp,
     el('a', { href: '#/', class: !S.db ? 'on' : '' }, el('span', { class: 'lbl' }, icon('server', 14), ' ', t('server'))),

@@ -110,7 +110,7 @@ export function renderLoginView(onSuccess) {
 
   const card = el('div', { class: 'login-card' },
     el('div', { class: 'login-head' },
-      el('div', { class: 'brand-logo' }, 'JS'),
+      el('div', { class: 'brand-logo', role: 'img', 'aria-label': 'S2R Labs' }),
       el('div', {},
         el('h1', {}, t('login_title')),
         el('p', { class: 'muted' }, t('login_sub')))),

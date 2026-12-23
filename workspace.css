@@ -9,8 +9,17 @@ html[data-skin="macos"] body{font-family:-apple-system,BlinkMacSystemFont,'Segoe
 .appearance-form label { display:grid; gap:6px; font-weight:500; }
 .appearance-form p { margin:0; }
 .studio-loading { padding:18px 12px; color:var(--muted); display:flex; align-items:center; gap:10px; }
-.studio-loading::before { content:""; width:13px; height:13px; border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:studio-spin .7s linear infinite; }
-@keyframes studio-spin { to { transform:rotate(360deg) } }
+.studio-loading::before {
+  content: "";
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: url("animated.svg#mark") center / contain no-repeat;
+}
+html:is([data-motion="off"], [data-motion="calm"]) .studio-loading::before,
+html:is([data-motion="off"], [data-motion="calm"]) .login-head .brand-logo {
+  background-image: url(icon.png);
+}
 /* Keep these overrides after the legacy macOS declarations; in motion-off mode
    expensive fullscreen filters are unnecessary. */
 html[data-skin="macos"] #side,html[data-skin="macos"] #topbar,

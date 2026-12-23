@@ -194,7 +194,7 @@ input[type=radio] {
 .brand-logo {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
+  border-radius: 0;
   background: url(icon.png) center / contain no-repeat;
   color: transparent;
   font-size: 0;
@@ -963,10 +963,10 @@ html[data-theme="dark"] .app.is-login::after {
 }
 
 .login-head .brand-logo {
-  width: 88px;
-  height: 88px;
-  border-radius: 20px;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .3));
+  width: 104px;
+  height: 104px;
+  background-image: url(animated.svg);
+  filter: none;
 }
 
 .login-head h1 {

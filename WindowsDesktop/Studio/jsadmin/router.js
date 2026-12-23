@@ -139,7 +139,7 @@ export async function route() {
     renderTopbar();
     $('#side').replaceChildren(
       el('div', { class: 'brand' },
-        el('div', { class: 'brand-left' }, el('div', { class: 'brand-logo' }, 'JS'), el('strong', {}, 'DB Studio')))
+        el('div', { class: 'brand-left' }, el('div', { class: 'brand-logo', 'aria-hidden': 'true' }), el('strong', {}, 'DB Studio')))
     );
     $('#main').replaceChildren(
       el('h1', {}, t('conn_err')),

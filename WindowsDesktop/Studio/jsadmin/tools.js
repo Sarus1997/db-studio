@@ -95,7 +95,7 @@ function profiles(){
 }
 function about(){
  const msg=el('p',{class:'muted'});
- return [el('div',{class:'about-s2r'},el('strong',{},'S2R'),el('div',{},el('h2',{},'S2R Labs'), 'DB Studio 1.3.1 · Windows x64')),
+ return [el('div',{class:'about-s2r'},el('img',{src:'icon.png',alt:'',width:60,height:60}),el('div',{},el('h2',{},'S2R Labs'), 'DB Studio 1.3.1 · Windows x64')),
  el('h3',{},'Changelog'),el('p',{},'1.3.1   ·   Faster table and database switching, shared metadata, manual refresh'),el('p',{},'1.3.0   ·   SQL Library, Stop Query, Read Only, Undo / Redo, Backup & Restore'),
  el('p',{},'1.2.0   ·   Multiple servers, tabs, spreadsheet paste, transactions'),
  el('p',{},'1.1   ·   SSH, TLS, themes, S2R Labs'),

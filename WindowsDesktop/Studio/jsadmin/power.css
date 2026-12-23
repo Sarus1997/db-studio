@@ -34,11 +34,12 @@ dialog.toolbox{width:min(840px,94vw);padding:22px 24px 14px;border-radius:20px;b
 .lab-list button{margin-right:5px;font-size:12px}
 .pref,.pref>div,.about-s2r{display:flex;align-items:center;gap:10px}
 .pref{border-bottom:1px solid var(--line);padding:10px 0;justify-content:space-between}
-.about-s2r strong{display:grid;place-items:center;border-radius:15px;width:60px;height:60px;color:white;font-size:21px;background:linear-gradient(150deg,#5cbaff,#0066ec 90%);letter-spacing:-1px}
+
 .json-editor details{margin:6px 0 6px 16px}
 .json-editor input{width:70%}
 .locked::backdrop{background:#111926!important;backdrop-filter:blur(30px)}
-.skeleton,.studio-loading{display:block;border-radius:10px;height:60px;padding:12px;background:linear-gradient(110deg,var(--panel-alt) 20%,var(--accent-soft),var(--panel-alt) 80%);background-size:200% 100%}
+.skeleton{display:block}
+.skeleton,.studio-loading{border-radius:10px;height:60px;padding:12px;background:linear-gradient(110deg,var(--panel-alt) 20%,var(--accent-soft),var(--panel-alt) 80%);background-size:200% 100%}
 @media(prefers-reduced-motion:no-preference){
  html[data-motion=full] :is(.lab-body,.toast){animation:labSpring .34s cubic-bezier(.2,1.35,.32,1)}
  html[data-motion=full] :is(.skeleton,.studio-loading){animation:shimmer 1.35s linear infinite}
